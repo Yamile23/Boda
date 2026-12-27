@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>T&amp;Y ¡Nos Casamos!</title>
-  <link rel="icon" type="image/png" href="icono.png">
-  <link rel="apple-touch-icon" href="icono.png">
+  <link rel="icon" type="image/png" href="icono.png?v=2">
+  <link rel="apple-touch-icon" href="icono.png?v=2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
@@ -885,6 +885,17 @@
       transform: none;
     }
 
+    .respuestas[hidden],
+    .invitado[hidden] {
+      display: none;
+    }
+
+    .invitado {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #6b603f;
+    }
+
     .envio {
       min-height: 1.4em;
       font-size: 1.15rem;
@@ -1346,7 +1357,9 @@
         para poder organizar cada detalle de este día tan especial.</p>
 
       <div class="formulario">
-        <div class="respuestas">
+        <p class="invitado" hidden></p>
+
+        <div class="respuestas" hidden>
           <button type="button" class="si" data-respuesta="si">Asistiré</button>
           <button type="button" class="no" data-respuesta="no">No Asistiré</button>
         </div>
@@ -1558,9 +1571,46 @@
     // Cada invitado recibe un enlace personal: ...index.html?i=CODIGO&p=PASES
     const datosEnlace = new URLSearchParams(location.search);
     const codigoInvitado = (datosEnlace.get('i') || '').trim();
-    const pasesInvitado = parseInt(datosEnlace.get('p'), 10) || 1;
+    let pasesInvitado = parseInt(datosEnlace.get('p'), 10) || 1;
+    let nombreInvitado = '';
 
     const envio = document.querySelector('.formulario .envio');
+    const respuestas = document.querySelector('.respuestas');
+    const tituloInvitado = document.querySelector('.formulario .invitado');
+    const SIN_ENLACE = 'Para confirmar, abre el enlace personal que te enviamos por WhatsApp.';
+
+    // Con un enlace personal: muestra de quién es la invitación y los botones.
+    // Sin código, o con uno que no está en la lista, no hay botones.
+    async function mostrarInvitacion() {
+      if (!codigoInvitado) {
+        envio.textContent = SIN_ENLACE;
+        return;
+      }
+      envio.textContent = 'Cargando tu invitación…';
+      try {
+        const limite = new AbortController();
+        setTimeout(() => limite.abort(), 8000);
+        const respuesta = await fetch(URL_HOJA + '?codigo=' + encodeURIComponent(codigoInvitado),
+          { signal: limite.signal });
+        const datos = await respuesta.json();
+        if (datos.error === 'codigo') {
+          envio.textContent = SIN_ENLACE;
+          return;
+        }
+        if (datos.ok) {
+          nombreInvitado = datos.nombres;
+          pasesInvitado = datos.pases;
+          tituloInvitado.textContent = 'Invitación para: ' + nombreInvitado
+            + ' (' + pasesInvitado + (pasesInvitado === 1 ? '\u00a0pase)' : '\u00a0pases)');
+          tituloInvitado.hidden = false;
+        }
+      } catch (error) {
+        // Sin respuesta de Google: se puede confirmar igual, solo que sin mostrar el nombre
+      }
+      envio.textContent = '';
+      respuestas.hidden = false;
+    }
+    mostrarInvitacion();
 
     document.querySelectorAll('.respuestas button').forEach((boton) => {
       boton.addEventListener('click', () => {
@@ -1577,6 +1627,8 @@
             ? 'Buenas Tonci y Yamile Confirmamos nuestra asistencia con mucha alegría'
             : 'Buenas Tonci y Yamile Confirmo mi asistencia con mucha alegría';
         }
+        if (nombreInvitado) mensaje += '\n(Invitación: ' + nombreInvitado + ')';
+
         // Primero se anota la respuesta en la hoja de Google...
         if (URL_HOJA && codigoInvitado) {
           fetch(URL_HOJA, {
