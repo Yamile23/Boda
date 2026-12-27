@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tonci &amp; Yamile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at center, #3a2417 0%, #25160d 60%, #150c06 100%);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      text-align: center;
+      transition: opacity 0.8s ease;
+    }
+
+    body.salir {
+      opacity: 0;
+    }
+
+    main {
+      width: 100%;
+      max-width: 560px;
+      animation: aparecer 1.4s ease-out both;
+    }
+
+    /* Texto dorado con degradado */
+    .dorado {
+      color: #d4af37;
+      background: linear-gradient(100deg, #b8892e 0%, #f6e27a 30%, #d4af37 50%, #fff1a8 70%, #b8892e 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: brillo 6s linear infinite;
+    }
+
+    h1 {
+      font-family: 'Great Vibes', 'Segoe Script', cursive;
+      font-weight: 400;
+      font-size: clamp(2.8rem, 12vw, 4.5rem);
+      line-height: 1.3;
+      padding: 0 8px;
+      margin-bottom: 12px;
+    }
+
+    /* El sobre se ajusta al alto de la pantalla */
+    .escena {
+      display: block;
+      width: min(100%, max(320px, 52vh));
+      height: auto;
+      margin: 0 auto;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212, 175, 55, 0.45);
+    }
+
+    .mensaje {
+      font-style: italic;
+      font-size: clamp(1.45rem, 5.8vw, 1.85rem);
+      line-height: 1.35;
+      padding: 0 8px;
+    }
+
+    .separador {
+      width: 120px;
+      height: 1px;
+      margin: 14px auto;
+      background: linear-gradient(90deg, transparent, #d4af37, transparent);
+    }
+
+    @keyframes brillo {
+      to { background-position: -200% center; }
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Apertura del sobre =====
+       0s – 1.4s    cerrado (el sello late)
+       1.4s – 2.5s  se abre la solapa
+       2.5s – 4.5s  sale la foto
+       4.2s         aparecen los textos          */
+    .sello {
+      transform-origin: 368px 630px;
+      animation: latido 0.7s ease-in-out 0.5s both;
+    }
+
+    .solapa-cerrada {
+      transform-origin: 0 385px;
+      animation: cerrar-solapa 0.55s ease-in 1.4s both;
+    }
+
+    .solapa-abierta {
+      transform-origin: 0 385px;
+      animation: abrir-solapa 0.55s ease-out 1.95s both;
+    }
+
+    .carta {
+      animation: sacar-foto 2s cubic-bezier(0.45, 0, 0.2, 1) 2.5s both;
+    }
+
+    .textos {
+      animation: aparecer 1.2s ease-out 4.2s both;
+    }
+
+    @keyframes latido {
+      50% { transform: scale(1.12); }
+    }
+
+    @keyframes cerrar-solapa {
+      from { transform: scaleY(1); }
+      99%  { opacity: 1; }
+      to   { transform: scaleY(0.001); opacity: 0; }
+    }
+
+    @keyframes abrir-solapa {
+      from { transform: scaleY(0.001); }
+      to   { transform: scaleY(1); }
+    }
+
+    @keyframes sacar-foto {
+      from { transform: translateY(425px); }
+      to   { transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="dorado">Tonci &amp; Yamile</h1>
+
+    <!--
+      Sobre animado, armado por capas con tres imágenes:
+        sobre.jpg        sobre, tarjeta, textura del papel y del fondo
+        invitacion.webp  foto de la pareja
+        sello.webp       sello dorado T&Y
+    -->
+    <svg class="escena" viewBox="0 0 736 919" role="img"
+         aria-label="Sobre que se abre y muestra una foto de Tonci y Yamile, con un sello dorado con las iniciales T&amp;Y">
+      <defs>
+        <!-- Textura del fondo café (esquina limpia de sobre.jpg, en espejo) -->
+        <pattern id="fondo" patternUnits="userSpaceOnUse" width="480" height="290">
+          <svg width="240" height="145" viewBox="0 0 240 145">
+            <image href="sobre.jpg" width="736" height="919"/>
+          </svg>
+          <g transform="translate(480 0) scale(-1 1)">
+            <svg width="240" height="145" viewBox="0 0 240 145">
+              <image href="sobre.jpg" width="736" height="919"/>
+            </svg>
+          </g>
+          <g transform="translate(0 290) scale(1 -1)">
+            <svg width="240" height="145" viewBox="0 0 240 145">
+              <image href="sobre.jpg" width="736" height="919"/>
+            </svg>
+          </g>
+          <g transform="translate(480 290) scale(-1 -1)">
+            <svg width="240" height="145" viewBox="0 0 240 145">
+              <image href="sobre.jpg" width="736" height="919"/>
+            </svg>
+          </g>
+        </pattern>
+
+        <!-- Textura del papel (zona lisa de la tarjeta) -->
+        <pattern id="papel" patternUnits="userSpaceOnUse" width="736" height="919">
+          <svg width="736" height="919" viewBox="150 180 440 360" preserveAspectRatio="none">
+            <image href="sobre.jpg" width="736" height="919"/>
+          </svg>
+        </pattern>
+
+        <radialGradient id="vineta" cx="50%" cy="45%" r="70%">
+          <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity="0.45"/>
+        </radialGradient>
+
+        <linearGradient id="luz-solapa" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.14"/>
+          <stop offset="1" stop-color="#000" stop-opacity="0.06"/>
+        </linearGradient>
+
+        <!-- Punta y hombros de la solapa abierta -->
+        <clipPath id="recorte-orillas">
+          <path d="M255 160 L346 66 Q358 53 372 53 Q388 53 400 66 L491 160 Z"/>
+          <path d="M77 387 L79 372 Q85 331 126 290 L128 290 V387 Z"/>
+          <path d="M612 293 L615 296 Q654 335 660 372 L662 387 H612 Z"/>
+        </clipPath>
+
+        <clipPath id="recorte-tarjeta">
+          <path d="M128 159 H612 V405 L450 579 H287 L128 408 Z"/>
+        </clipPath>
+
+        <clipPath id="recorte-foto">
+          <path d="M153 188 H587 V433 L452 576 L440 580 H290 L153 438 Z"/>
+        </clipPath>
+
+        <clipPath id="recorte-interior">
+          <rect x="0" y="0" width="736" height="800"/>
+        </clipPath>
+
+        <clipPath id="recorte-bolsillo">
+          <path d="M76 383 Q98 384 112 394 L128 408 L277 568 Q285 578 298 578 H440 Q451 578 459 569 L612 406 L626 394 Q640 384 661 384 L663 822 Q663 829 655 829 H82 Q73 829 73 822 Z"/>
+        </clipPath>
+
+        <clipPath id="recorte-sello">
+          <path transform="translate(488 508) scale(0.965) translate(-488 -508)" d="M328 167 Q341 159 358 150 Q375 140 401 133 Q427 125 457 122 Q486 119 515 122 Q543 125 556 132 Q568 138 581 153 Q594 167 609 177 Q621 190 636 202 Q650 214 665 227 Q682 240 698 249 Q715 258 730 266 Q742 275 760 285 Q777 294 793 309 Q809 323 822 339 Q835 355 844 372 Q852 389 857 406 Q862 423 863 442 Q864 461 860 478 Q855 495 851 512 Q847 529 849 546 Q850 563 853 585 Q855 606 855 628 Q855 649 851 665 Q847 681 841 697 Q835 713 825 730 Q814 746 801 758 Q787 770 769 778 Q751 785 734 787 Q717 788 703 792 Q688 795 673 796 Q657 797 644 804 Q631 811 614 826 Q597 841 580 853 Q563 864 542 871 Q521 877 500 885 Q478 893 457 895 Q435 896 416 892 Q396 887 382 879 Q367 870 356 857 Q345 843 331 830 Q317 813 300 802 Q282 793 262 786 Q241 779 227 772 Q212 765 200 755 Q188 745 177 734 Q166 724 162 707 Q157 689 149 676 Q140 662 131 646 Q121 630 117 610 Q113 589 116 569 Q118 548 124 530 Q130 512 134 495 Q138 478 135 457 Q131 435 130 418 Q128 401 134 385 Q140 369 152 353 Q164 336 181 323 Q198 309 215 292 Q232 275 249 258 Q265 241 278 221 Q290 200 302 187 Q314 174 328 167 Z"/>
+        </clipPath>
+      </defs>
+
+      <!-- Fondo -->
+      <rect width="736" height="919" fill="url(#fondo)"/>
+      <rect width="736" height="919" fill="url(#vineta)"/>
+
+      <!-- Interior del sobre -->
+      <g style="filter: drop-shadow(-4px 9px 12px rgba(0,0,0,.6))">
+        <rect x="75" y="384" width="587" height="444" rx="5" fill="url(#papel)"/>
+      </g>
+      <rect x="75" y="384" width="587" height="444" rx="5" fill="#2a1a0c" opacity="0.2"/>
+
+      <!-- Solapa ya abierta (detrás de la tarjeta) -->
+      <g class="solapa-abierta">
+        <path d="M77 387 L79 372 Q85 331 126 290 L346 66 Q358 53 372 53 Q388 53 400 66 L615 296 Q654 335 660 372 L662 387 Z" fill="url(#papel)"/>
+        <image href="sobre.jpg" width="736" height="919" clip-path="url(#recorte-orillas)"/>
+      </g>
+
+      <!-- Tarjeta con la foto, que sale del sobre -->
+      <g clip-path="url(#recorte-interior)">
+        <g class="carta">
+          <rect x="128" y="159" width="484" height="425" fill="url(#papel)"
+                style="filter: drop-shadow(0 -2px 5px rgba(0,0,0,.35))"/>
+          <image href="sobre.jpg" width="736" height="919" clip-path="url(#recorte-tarjeta)"/>
+          <image href="invitacion.webp" x="-0.2" y="0.4" width="735.6" height="918.2" clip-path="url(#recorte-foto)"/>
+        </g>
+      </g>
+
+      <!-- Frente del sobre -->
+      <image href="sobre.jpg" width="736" height="919" clip-path="url(#recorte-bolsillo)"/>
+
+      <!-- Solapa cerrada -->
+      <g class="solapa-cerrada">
+        <g style="filter: drop-shadow(0 4px 5px rgba(0,0,0,.35))">
+          <path d="M75 389 Q75 384 80 384 H657 Q662 384 662 389 L400 639 Q369 667 337 639 Z" fill="url(#papel)"/>
+        </g>
+        <path d="M75 389 Q75 384 80 384 H657 Q662 384 662 389 L400 639 Q369 667 337 639 Z"
+              fill="url(#luz-solapa)" stroke="#e4dccb" stroke-opacity="0.8" stroke-width="1.2"/>
+      </g>
+
+      <!-- Sello -->
+      <g class="sello">
+        <g style="filter: drop-shadow(-2px 5px 5px rgba(0,0,0,.45))">
+          <g transform="translate(368 630) scale(0.2) translate(-488 -515)">
+            <image href="sello.webp" width="1024" height="1024" clip-path="url(#recorte-sello)"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+
+    <div class="textos">
+      <div class="separador"></div>
+      <p class="mensaje dorado">Nos encantaría que formes parte de este momento..</p>
+    </div>
+  </main>
+
+  <script>
+    // A los 10 segundos de abrir la invitación pasa a "¡Nos Casamos!"
+    const ESPERA = 10000;
+
+    setTimeout(() => document.body.classList.add('salir'), ESPERA - 800);
+    // Se conserva ?i=...&p=... para que la página siguiente sepa qué invitado es
+    setTimeout(() => { window.location.href = 'boda.html' + window.location.search; }, ESPERA);
+
+    // Si regresan con el botón "Atrás", la invitación vuelve a verse
+    window.addEventListener('pageshow', () => document.body.classList.remove('salir'));
+  </script>
+</body>
+</html>
