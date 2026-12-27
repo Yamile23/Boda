@@ -51,7 +51,7 @@
     /* Lienzo en blanco antes de pintar */
     .retrato {
       position: relative;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 672 / 1150;
       touch-action: pan-y; /* deslizar de lado cambia de foto */
       user-select: none;
       border-radius: 30px;
@@ -92,7 +92,7 @@
 
     /* La imagen respira suavemente, como un cuadro con vida */
     .foto-viva {
-      transform-origin: 440px 420px;
+      transform-origin: 445px 900px;
       animation: respirar 7s ease-in-out 4s infinite alternate;
     }
 
@@ -109,7 +109,7 @@
 
     @keyframes respirar {
       from { transform: scale(1); }
-      to   { transform: scale(1.07); }
+      to   { transform: scale(1.03); }
     }
 
     @keyframes reflejo {
@@ -117,14 +117,16 @@
       35%, 100% { transform: translateX(100%); }
     }
 
-    /* ===== Carrusel: las demás fotos aparecen encima del cuadro ===== */
+    /* ===== Carrusel: la foto real aparece encima del dibujo ===== */
     .lamina {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: top; /* mismo recorte que el dibujo */
       opacity: 0;
+      transform-origin: 50% 60%;
       transform: scale(1);
       transition: opacity 1.1s ease, transform 5.5s ease-out;
       -webkit-user-drag: none;
@@ -132,7 +134,7 @@
 
     .lamina.activa {
       opacity: 1;
-      transform: scale(1.06);
+      transform: scale(1.03);
     }
 
     .puntos {
@@ -933,19 +935,19 @@
 </head>
 <body>
   <main>
-    <!-- Cuadro: la foto se va pintando a pinceladas -->
+    <!-- Cuadro: el dibujo se va pintando a pinceladas y después aparece la foto real -->
     <div class="cuadro">
       <div class="retrato">
-        <svg class="lienzo" viewBox="0 0 880 1173" role="img" aria-label="Foto de Tonci y Yamile">
+        <svg class="lienzo" viewBox="0 0 880 1506" role="img" aria-label="Dibujo de Tonci y Yamile sentados frente a una puerta">
           <defs>
             <!-- Deshilacha los bordes para que parezcan cerdas de pincel -->
-            <filter id="cerdas" filterUnits="userSpaceOnUse" x="-150" y="-150" width="1180" height="1473">
+            <filter id="cerdas" filterUnits="userSpaceOnUse" x="-150" y="-150" width="1180" height="1806">
               <feTurbulence type="fractalNoise" baseFrequency="0.008 0.07" numOctaves="3" seed="7" result="ruido"/>
               <feDisplacementMap in="SourceGraphic" in2="ruido" scale="90" xChannelSelector="R" yChannelSelector="G"/>
             </filter>
 
-            <mask id="pintura" maskUnits="userSpaceOnUse" x="0" y="0" width="880" height="1173">
-              <g transform="scale(1 1.2)" filter="url(#cerdas)" fill="none" stroke="#fff" stroke-width="175" stroke-linecap="round">
+            <mask id="pintura" maskUnits="userSpaceOnUse" x="0" y="0" width="880" height="1506">
+              <g transform="scale(1 1.54)" filter="url(#cerdas)" fill="none" stroke="#fff" stroke-width="175" stroke-linecap="round">
                 <path class="pincelada" style="--n:0" pathLength="1" d="M-40 110C220 20 560 150 920 60"/>
                 <path class="pincelada" style="--n:1" pathLength="1" d="M920 190C640 280 300 150 -40 260"/>
                 <path class="pincelada" style="--n:2" pathLength="1" d="M-40 390C260 290 590 440 920 340"/>
@@ -955,25 +957,21 @@
                 <path class="pincelada" style="--n:6" pathLength="1" d="M-40 940C260 850 600 990 920 890"/>
               </g>
               <!-- Al final cubre cualquier hueco -->
-              <rect class="barniz" width="880" height="1173" fill="#fff"/>
+              <rect class="barniz" width="880" height="1506" fill="#fff"/>
             </mask>
           </defs>
 
           <g mask="url(#pintura)">
-            <image class="foto-viva" href="foto-1.webp" width="880" height="1173"/>
+            <image class="foto-viva" href="foto-dibujo.jpg" width="880" height="1506" preserveAspectRatio="xMidYMin slice"/>
           </g>
         </svg>
-        <img class="lamina" src="foto-2.webp" alt="Tonci y Yamile juntos" draggable="false">
-        <img class="lamina" src="foto-3.webp" alt="Tonci y Yamile sonriendo" draggable="false">
-        <img class="lamina" src="foto-4.webp" alt="Tonci y Yamile de gala" draggable="false">
+        <img class="lamina" src="foto-real.jpg" alt="Tonci y Yamile sentados frente a una puerta" draggable="false">
         <h1 class="script">Tonci &amp; Yamile</h1>
       </div>
 
       <div class="puntos" role="group" aria-label="Elegir foto">
         <button type="button" aria-label="Foto 1" aria-current="true"></button>
         <button type="button" aria-label="Foto 2" aria-current="false"></button>
-        <button type="button" aria-label="Foto 3" aria-current="false"></button>
-        <button type="button" aria-label="Foto 4" aria-current="false"></button>
       </div>
     </div>
 
@@ -1523,7 +1521,7 @@
     });
 
     // ===== Carrusel de fotos =====
-    // La foto 1 es el cuadro pintado; las demás se muestran encima de él
+    // La foto 1 es el dibujo que se pinta; la foto real se muestra encima de él
     const retrato = document.querySelector('.retrato');
     const laminas = document.querySelectorAll('.lamina');
     const puntos = document.querySelectorAll('.puntos button');
