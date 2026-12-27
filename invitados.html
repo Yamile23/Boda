@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Lista de invitados · Tonci &amp; Yamile</title>
+  <link rel="icon" type="image/png" href="icono.png?v=2">
+  <link rel="apple-touch-icon" href="icono.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: #fdf8f2;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      text-align: center;
+      color: #5e5434;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    h1 {
+      font-family: 'Great Vibes', 'Segoe Script', cursive;
+      font-weight: 400;
+      font-size: clamp(2.6rem, 11vw, 3.6rem);
+      line-height: 1.3;
+      color: #c29a3a;
+    }
+
+    .subrayado {
+      display: block;
+      width: 220px;
+      height: 14px;
+      margin: 0 auto 18px;
+      color: #b39a6b;
+    }
+
+    .ayuda {
+      font-size: 1.2rem;
+      font-weight: 600;
+      line-height: 1.45;
+      text-wrap: balance;
+    }
+
+    .aviso {
+      min-height: 1.5em;
+      margin-top: 14px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #8a6a22;
+    }
+
+    .aviso.error {
+      color: #a3342a;
+    }
+
+    /* Lista de invitados */
+    .vista[hidden] {
+      display: none;
+    }
+
+    .tabla-caja {
+      max-height: 65vh;
+      overflow: auto;
+      margin-top: 14px;
+      border: 2px solid #c9ab58;
+      border-radius: 14px;
+      background: #fffdf9;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 1.05rem;
+    }
+
+    th,
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid #eadfc7;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #6b603f;
+      color: #fdf8f2;
+      font-weight: 600;
+    }
+
+    td:first-child {
+      white-space: normal;
+      min-width: 150px;
+    }
+
+    .actualizar {
+      margin-top: 14px;
+      padding: 10px 30px;
+      border: 2px solid #6b603f;
+      border-radius: 999px;
+      background: #6b603f;
+      color: #fdf8f2;
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(90, 65, 25, 0.25);
+      transition: transform 0.2s ease;
+    }
+
+    .actualizar:hover {
+      transform: translateY(-2px);
+    }
+
+    .actualizar:disabled {
+      opacity: 0.5;
+      cursor: wait;
+      transform: none;
+    }
+
+    .actualizar:focus-visible,
+    .enviar:focus-visible {
+      outline: 2px solid #b8902f;
+      outline-offset: 3px;
+    }
+
+    /* Botón Enviar de cada fila: queda fijo a la derecha al deslizar la tabla */
+    tr {
+      --fondo: #fffdf9;
+    }
+
+    tr.enviado {
+      --fondo: #f6eddc;
+    }
+
+    td {
+      background: var(--fondo);
+    }
+
+    th:last-child,
+    td:last-child {
+      position: sticky;
+      right: 0;
+      text-align: center;
+    }
+
+    td:last-child {
+      box-shadow: -8px 0 8px -8px rgba(90, 65, 25, 0.25);
+    }
+
+    .enviar {
+      padding: 5px 16px;
+      border: 2px solid #6b603f;
+      border-radius: 999px;
+      background: #6b603f;
+      color: #fdf8f2;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Con dos celulares, un botón debajo del otro */
+    .enviar + .enviar {
+      display: block;
+      margin: 6px auto 0;
+    }
+
+    .enviar.ya {
+      background: transparent;
+      color: #6b603f;
+    }
+
+    .enviar:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Lista de invitados</h1>
+    <svg class="subrayado" viewBox="0 0 220 14" aria-hidden="true">
+      <path d="M2 6H100M120 6h98" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <path fill="currentColor" d="M110 13s-7-4-7-8c0-4 5-5 7-1 2-4 7-3 7 1 0 4-7 8-7 8z"/>
+    </svg>
+
+    <p class="ayuda">Esta es la lista que tienes en tu hoja de Google. Si la cambias allí, pulsa "Actualizar lista".</p>
+    <button type="button" class="actualizar" id="actualizar">Actualizar lista</button>
+
+    <p class="aviso" id="aviso" role="status"></p>
+
+    <section class="vista" id="vista" hidden>
+      <div class="tabla-caja">
+        <table>
+          <thead>
+            <tr><th>Nombres</th><th>Pases</th><th>Celular</th><th>Confirmacion</th><th>Mesa</th><th>Enviar</th></tr>
+          </thead>
+          <tbody id="filas"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Dirección de tu script de Google (la que termina en /exec) y la clave que está en codigo-para-google.txt
+    const URL_HOJA = 'https://script.google.com/macros/s/AKfycbxRUtAW2Rjfjqgz_FrDkRfIApOrh5suRoxepavKLY3yio8Z3-eKqgtHBZftbI6gM2ueUg/exec';
+    const CLAVE = 'dbd2553281b769ca9effd991';
+    // Esta pantalla es solo para ti: no la subas a internet, porque la clave da acceso a tu lista.
+
+    // Datos del mensaje de WhatsApp que se envía a cada invitado
+    const CODIGO_PAIS = '591'; // Bolivia: se agrega a los celulares de 8 dígitos
+    // Dirección de tu invitación publicada en GitHub (donde empieza la invitación)
+    const URL_INVITACION = 'https://yamile23.github.io/Boda/index.html';
+
+    // Cada número de la fila tiene su propio código (en el mismo orden que en la columna Celular)
+    function codigoPara(i, posicion) {
+      return String(i.codigo || '').split('/')[posicion]?.trim() || '';
+    }
+
+    // Enlace personal: lleva el código de ese número y sus pases para que su respuesta quede anotada
+    function enlacePara(i, posicion) {
+      return URL_INVITACION + '?i=' + encodeURIComponent(codigoPara(i, posicion)) + '&p=' + i.pases;
+    }
+
+    // En WhatsApp, lo que va entre asteriscos sale en negrita
+    function mensajePara(i, posicion) {
+      const personas = i.pases === 1 ? '1 persona' : i.pases + ' personas';
+      return '*' + i.nombres + '* con mucha alegría queremos invitarte a compartir un día inolvidable ✨\n'
+        + '*Tonci & Yamile*\n'
+        + '¡Nos casamos!\n'
+        + '\n'
+        + '📅 Fecha: 30 de Enero de 2027\n'
+        + '🎟️ Número de pases: ' + personas + '\n'
+        + '\n'
+        + '📲 Haz clic en el enlace para ver la invitación:\n'
+        + enlacePara(i, posicion) + '\n'
+        + '\n'
+        + '¡Será un honor contar con tu presencia! 🤍';
+    }
+
+    const COLUMNAS = ['nombres', 'pases', 'celular', 'confirmacion', 'mesa'];
+
+    const aviso = document.getElementById('aviso');
+    const vista = document.getElementById('vista');
+    const cuerpo = document.getElementById('filas');
+    const botonActualizar = document.getElementById('actualizar');
+    let invitados = [];
+
+    function decir(texto, error = false) {
+      aviso.textContent = texto;
+      aviso.classList.toggle('error', error);
+    }
+
+    // ===== WhatsApp =====
+    // Deja solo dígitos y agrega el código de país a los celulares de 8 dígitos
+    function numeroWhatsApp(celular) {
+      let digitos = String(celular || '').replace(/\D/g, '').replace(/^0+/, '');
+      if (digitos.length < 7) return '';
+      if (digitos.length <= 8) digitos = CODIGO_PAIS + digitos;
+      return digitos;
+    }
+
+    // Celulares a los que se envía: con más de un pase, todos los de la celda (75021285/75377329);
+    // con un pase, solo el primero. Debe coincidir con numerosDe() del script de Google.
+    function celularesDe(i) {
+      const validos = String(i.celular || '').split(/[\/,;|]|\sy\s/).map((c) => c.trim()).filter(numeroWhatsApp);
+      return Array.from(new Set(validos)).slice(0, i.pases > 1 ? i.pases : 1);
+    }
+
+    // Con dos celulares, este computador recuerda a cuál ya enviaste
+    const claveEnvio = (i, celular) => 'enviado:' + i.nombres + ':' + numeroWhatsApp(celular);
+    function yaEnviado(i, celular) {
+      try { return Boolean(localStorage.getItem(claveEnvio(i, celular))); } catch (error) { return false; }
+    }
+
+    // ===== Hablar con tu hoja de Google =====
+    const AYUDA_HOJA = 'No se pudo conectar con tu hoja de Google. Revisa que tengas internet y que el script '
+      + 'esté publicado con acceso para "Cualquier persona" y la última versión del código.';
+
+    const MENSAJES = {
+      'no-permitido': 'La hoja rechazó la solicitud. Revisa que la CLAVE de esta pantalla sea la misma que la del script.',
+      'sin-lista': 'No encontré tu lista. La hoja debe tener en la primera fila las columnas Nombres, Pases y Celular.',
+      'script': 'El script de Google tuvo un error.'
+    };
+
+    async function api(datosPost) {
+      let respuesta;
+      try {
+        respuesta = datosPost
+          ? await fetch(URL_HOJA, {
+              method: 'POST',
+              body: new URLSearchParams(Object.assign({ clave: CLAVE }, datosPost))
+            })
+          : await fetch(URL_HOJA + '?clave=' + encodeURIComponent(CLAVE));
+      } catch (error) {
+        throw new Error(AYUDA_HOJA);
+      }
+      let datos;
+      try {
+        datos = await respuesta.json();
+      } catch (error) {
+        throw new Error(AYUDA_HOJA);
+      }
+      if (!datos.ok) {
+        throw new Error(MENSAJES[datos.error] || 'Ocurrió un error en la hoja de Google.');
+      }
+      return datos;
+    }
+
+    // ===== Mostrar la lista =====
+    function resumen() {
+      const pases = invitados.reduce((suma, i) => suma + (i.pases || 0), 0);
+      const enviados = invitados.filter((i) => i.enviado_en).length;
+      return invitados.length + ' invitados y ' + pases + ' pases'
+        + ' · ' + enviados + ' invitaciones enviadas.';
+    }
+
+    function mostrarVista() {
+      cuerpo.replaceChildren();
+      invitados.forEach((i, n) => {
+        const tr = document.createElement('tr');
+        tr.classList.toggle('enviado', Boolean(i.enviado_en));
+        COLUMNAS.forEach((col) => {
+          const td = document.createElement('td');
+          td.textContent = i[col];
+          tr.append(td);
+        });
+
+        const td = document.createElement('td');
+        const celulares = celularesDe(i);
+        (celulares.length ? celulares : ['']).forEach((celular, posicion) => {
+          const boton = document.createElement('button');
+          boton.type = 'button';
+          boton.className = 'enviar';
+          boton.dataset.n = n;
+          boton.dataset.celular = celular;
+          boton.dataset.posicion = posicion;
+          const varios = celulares.length > 1;
+          const ya = varios ? yaEnviado(i, celular) : Boolean(i.enviado_en);
+          boton.classList.toggle('ya', ya);
+          boton.textContent = (ya ? 'Reenviar' : 'Enviar') + (varios ? ' a ' + celular : '');
+          if (!celular) {
+            boton.disabled = true;
+            boton.title = 'Este invitado no tiene un celular válido';
+          }
+          td.append(boton);
+        });
+        tr.append(td);
+        cuerpo.append(tr);
+      });
+      vista.hidden = invitados.length === 0;
+    }
+
+    // Enviar la invitación por WhatsApp a ese celular
+    cuerpo.addEventListener('click', (e) => {
+      const boton = e.target.closest('.enviar');
+      if (!boton || boton.disabled) return;
+      const i = invitados[Number(boton.dataset.n)];
+
+      if (!URL_INVITACION) {
+        decir('Falta poner la dirección de tu invitación en URL_INVITACION, arriba en el código de esta pantalla.', true);
+        return;
+      }
+      // Se usa WhatsApp Web: la aplicación de escritorio de Windows estropea los emojis de este tipo de enlaces
+      window.open('https://web.whatsapp.com/send?phone=' + numeroWhatsApp(boton.dataset.celular)
+        + '&text=' + encodeURIComponent(mensajePara(i, Number(boton.dataset.posicion))), '_blank', 'noopener');
+
+      try { localStorage.setItem(claveEnvio(i, boton.dataset.celular), '1'); } catch (error) {}
+      i.enviado_en = new Date().toISOString().slice(0, 19).replace('T', ' ');
+      mostrarVista();
+      decir(resumen());
+      api({ accion: 'enviado', codigo: codigoPara(i, Number(boton.dataset.posicion)) }).catch(() => {});
+    });
+
+    // ===== Traer la lista de la hoja de Google =====
+    async function traerLista() {
+      botonActualizar.disabled = true;
+      decir('Cargando tu lista…');
+      try {
+        const datos = await api();
+        if (!datos.hoja) {
+          throw new Error('Google todavía ejecuta el código anterior. Pega el nuevo codigo-para-google.txt y publica una nueva versión.');
+        }
+        invitados = datos.invitados;
+        mostrarVista();
+        decir(invitados.length ? resumen() : 'Tu hoja no tiene invitados todavía.');
+      } catch (error) {
+        decir(error.message, true);
+      } finally {
+        botonActualizar.disabled = false;
+      }
+    }
+
+    botonActualizar.addEventListener('click', traerLista);
+    traerLista();
+  </script>
+</body>
+</html>
