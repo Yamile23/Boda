@@ -3,6 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+    // Solo se entra pasando por el sobre (index.html), que revisa el enlace personal
+    (function () {
+      var codigo = (new URLSearchParams(location.search).get('i') || '').trim();
+      if (codigo) {
+        try {
+          sessionStorage.setItem('tyPrueba', '1');
+          if (sessionStorage.getItem('tyPase') === codigo) return;
+        } catch (error) {
+          return; // el navegador no deja guardar nada: no se bloquea al invitado
+        }
+      }
+      document.documentElement.hidden = true;
+      location.replace('index.html' + location.search);
+    })();
+  </script>
   <title>T&amp;Y ¡Nos Casamos!</title>
   <link rel="icon" type="image/png" href="icono.png?v=2">
   <link rel="apple-touch-icon" href="icono.png?v=2">
@@ -527,6 +543,11 @@
     }
 
     /* ===== Itinerario ===== */
+    /* Las filas que aún no entran están corridas 30px: que no ensanchen la página en el celular */
+    .itinerario {
+      overflow-x: clip;
+    }
+
     .itinerario h2 {
       font-size: clamp(2.5rem, 11vw, 3.2rem);
       color: #b39a6b;
@@ -631,7 +652,8 @@
 
     .linea-tiempo.animar li:nth-child(even) > svg { translate: -30px 0; }
 
-    .linea-tiempo.animar li.visible > * {
+    /* :nth-child(n) da prioridad sobre las reglas de las filas pares: así todas vuelven a su sitio */
+    .linea-tiempo.animar li.visible:nth-child(n) > * {
       opacity: 1;
       translate: 0 0;
     }
@@ -737,8 +759,8 @@
     /* Tres botones cuadrados */
     .opciones {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(8px, 2.6vw, 12px);
       margin-top: 20px;
     }
 
@@ -749,7 +771,7 @@
       justify-content: center;
       align-items: center;
       gap: 6px;
-      padding: 6px;
+      padding: 6px 2px;
       border: 2px solid #c9ab58;
       border-radius: 18px;
       background: #fffdf9;
@@ -1577,24 +1599,23 @@
     const envio = document.querySelector('.formulario .envio');
     const respuestas = document.querySelector('.respuestas');
     const tituloInvitado = document.querySelector('.formulario .invitado');
-    const SIN_ENLACE = 'Para confirmar, abre el enlace personal que te enviamos por WhatsApp.';
 
-    // Con un enlace personal: muestra de quién es la invitación y los botones.
-    // Sin código, o con uno que no está en la lista, no hay botones.
+    // La marca que index.html guardó en este celular
+    let marcaCelular = '';
+    try { marcaCelular = localStorage.getItem('tyCelular') || ''; } catch (error) {}
+
+    // Muestra de quién es la invitación y los botones
     async function mostrarInvitacion() {
-      if (!codigoInvitado) {
-        envio.textContent = SIN_ENLACE;
-        return;
-      }
       envio.textContent = 'Cargando tu invitación…';
       try {
         const limite = new AbortController();
         setTimeout(() => limite.abort(), 8000);
-        const respuesta = await fetch(URL_HOJA + '?codigo=' + encodeURIComponent(codigoInvitado),
+        const respuesta = await fetch(URL_HOJA + '?codigo=' + encodeURIComponent(codigoInvitado) + '&d=' + marcaCelular,
           { signal: limite.signal });
         const datos = await respuesta.json();
-        if (datos.error === 'codigo') {
-          envio.textContent = SIN_ENLACE;
+        // 'celular': aún no escribió su número en el sobre (si el navegador no guarda nada, no se le devuelve)
+        if (datos.error === 'codigo' || datos.error === 'otro' || (datos.error === 'celular' && marcaCelular)) {
+          location.replace('index.html' + location.search); // se queda en el sobre
           return;
         }
         if (datos.ok) {
@@ -1633,7 +1654,7 @@
         if (URL_HOJA && codigoInvitado) {
           fetch(URL_HOJA, {
             method: 'POST',
-            body: new URLSearchParams({ accion: 'confirmar', codigo: codigoInvitado, respuesta: asistire ? 'si' : 'no' })
+            body: new URLSearchParams({ accion: 'confirmar', codigo: codigoInvitado, respuesta: asistire ? 'si' : 'no', d: marcaCelular })
           }).catch(() => {});
         }
 

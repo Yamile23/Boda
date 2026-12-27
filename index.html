@@ -17,11 +17,13 @@
     }
 
     body {
+      --margen: clamp(8px, 2vh, 24px);
       min-height: 100vh;
+      min-height: 100dvh; /* alto visible real en el celular, sin las barras del navegador */
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 24px 16px;
+      padding: var(--margen) 16px;
       background: radial-gradient(circle at center, #3a2417 0%, #25160d 60%, #150c06 100%);
       font-family: 'Cormorant Garamond', Georgia, serif;
       text-align: center;
@@ -33,8 +35,12 @@
     }
 
     main {
+      display: flex;
+      flex-direction: column;
       width: 100%;
       max-width: 560px;
+      max-height: calc(100vh - 2 * var(--margen));
+      max-height: calc(100dvh - 2 * var(--margen));
       animation: aparecer 1.4s ease-out both;
     }
 
@@ -52,16 +58,23 @@
     h1 {
       font-family: 'Great Vibes', 'Segoe Script', cursive;
       font-weight: 400;
-      font-size: clamp(2.8rem, 12vw, 4.5rem);
+      font-size: clamp(2.4rem, min(12vw, 9vh), 4.5rem);
       line-height: 1.3;
       padding: 0 8px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
-    /* El sobre se ajusta al alto de la pantalla */
+    /* El sobre usa el espacio que dejan los textos: se encoge si la pantalla es baja */
+    .marco {
+      flex: 0 1 calc(min(100vw - 32px, 560px, max(320px, 52vh)) * 1.2486);
+      min-height: 200px;
+      container-type: size;
+    }
+
     .escena {
       display: block;
       width: min(100%, max(320px, 52vh));
+      width: min(100cqw, 80.09cqh);
       height: auto;
       margin: 0 auto;
       border-radius: 14px;
@@ -70,15 +83,72 @@
 
     .mensaje {
       font-style: italic;
-      font-size: clamp(1.45rem, 5.8vw, 1.85rem);
-      line-height: 1.35;
+      font-size: clamp(1.25rem, min(5.8vw, 3.6vh), 1.85rem);
+      line-height: 1.3;
       padding: 0 8px;
     }
+
+    /* Se muestra solo si el enlace no puede pasar a la invitación */
+    .aviso {
+      color: #f1e2b8;
+      font-size: clamp(1rem, 4.4vw, 1.15rem);
+      line-height: 1.35;
+      padding: 8px 8px 0;
+    }
+
+    .aviso a {
+      display: inline-block;
+      color: #f6e27a;
+    }
+
+    /* Pide el número la primera vez que se abre el enlace */
+    .acceso {
+      color: #f1e2b8;
+      font-size: clamp(1rem, 4.4vw, 1.15rem);
+      line-height: 1.35;
+      padding: 8px 8px 0;
+    }
+
+    .acceso[hidden] { display: none; }
+
+    .acceso div {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .acceso input,
+    .acceso button {
+      font: inherit;
+      font-size: 1.1rem;
+      border: 1px solid #d4af37;
+      border-radius: 999px;
+      padding: 8px 16px;
+    }
+
+    .acceso input {
+      width: 100%;
+      max-width: 200px;
+      min-width: 0;
+      background: #fffdf9;
+      color: #3f3624;
+      text-align: center;
+    }
+
+    .acceso button {
+      background: #d4af37;
+      color: #25160d;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .acceso button:disabled { opacity: 0.6; }
 
     .separador {
       width: 120px;
       height: 1px;
-      margin: 14px auto;
+      margin: 10px auto;
       background: linear-gradient(90deg, transparent, #d4af37, transparent);
     }
 
@@ -150,6 +220,7 @@
         invitacion.webp  foto de la pareja
         sello.webp       sello dorado T&Y
     -->
+    <div class="marco">
     <svg class="escena" viewBox="0 0 736 919" role="img"
          aria-label="Sobre que se abre y muestra una foto de Tonci y Yamile, con un sello dorado con las iniciales T&amp;Y">
       <defs>
@@ -267,10 +338,19 @@
         </g>
       </g>
     </svg>
+    </div>
 
     <div class="textos">
       <div class="separador"></div>
       <p class="mensaje dorado">Nos encantaría que formes parte de este momento..</p>
+      <form class="acceso" novalidate hidden>
+        <label for="numero">Para abrir tu invitación, escribe tu número de celular</label>
+        <div>
+          <input id="numero" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Tu celular">
+          <button type="submit">Entrar</button>
+        </div>
+      </form>
+      <p class="aviso" role="status" hidden></p>
     </div>
   </main>
 
@@ -278,9 +358,125 @@
     // A los 10 segundos de abrir la invitación pasa a "¡Nos Casamos!"
     const ESPERA = 10000;
 
-    setTimeout(() => document.body.classList.add('salir'), ESPERA - 800);
-    // Se conserva ?i=...&p=... para que la página siguiente sepa qué invitado es
-    setTimeout(() => { window.location.href = 'boda.html' + window.location.search; }, ESPERA);
+    // La misma dirección del script de Google que está en boda.html
+    const URL_HOJA = 'https://script.google.com/macros/s/AKfycbxRUtAW2Rjfjqgz_FrDkRfIApOrh5suRoxepavKLY3yio8Z3-eKqgtHBZftbI6gM2ueUg/exec';
+    const WHATSAPP_NOVIOS = '59175021285';
+
+    const codigo = (new URLSearchParams(location.search).get('i') || '').trim();
+
+    // Marca propia de este celular: se crea la primera vez y queda guardada en él
+    function marcaCelular() {
+      try {
+        let marca = localStorage.getItem('tyCelular');
+        if (!marca) {
+          marca = Array.from(crypto.getRandomValues(new Uint8Array(16)),
+            (b) => b.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem('tyCelular', marca);
+        }
+        return marca;
+      } catch (error) {
+        return '';
+      }
+    }
+
+    // ¿Puede pasar? '' = sí; 'codigo' = no es un enlace de la lista; 'otro' = ya se abrió en otro celular;
+    // 'celular' = primera vez: falta escribir el número que está en la lista
+    async function revisarEnlace() {
+      if (!codigo) return 'codigo';
+      try {
+        const limite = new AbortController();
+        setTimeout(() => limite.abort(), 15000);
+        const respuesta = await fetch(URL_HOJA + '?codigo=' + encodeURIComponent(codigo) + '&d=' + marcaCelular(),
+          { signal: limite.signal });
+        const datos = await respuesta.json();
+        if (['codigo', 'otro', 'celular'].includes(datos.error)) return datos.error;
+      } catch (error) {
+        // Google no respondió: se deja pasar, para no dejar fuera a un invitado
+      }
+      return '';
+    }
+
+    // El que no puede pasar se queda en el sobre, con una explicación
+    function avisar(motivo) {
+      const aviso = document.querySelector('.aviso');
+      if (motivo === 'otro') {
+        const ayuda = document.createElement('a');
+        ayuda.href = 'https://wa.me/' + WHATSAPP_NOVIOS + '?text='
+          + encodeURIComponent('Hola, no puedo abrir mi invitación. Mi enlace es: ' + location.href);
+        ayuda.textContent = 'Si es tuya, escríbenos.';
+        aviso.append('Esta invitación ya se abrió en otro celular. ', ayuda);
+      } else {
+        aviso.textContent = 'Esta invitación es personal: ábrela desde el enlace que te enviamos por WhatsApp.';
+      }
+      aviso.hidden = false;
+    }
+
+    function pasar() {
+      document.body.classList.add('salir');
+      setTimeout(() => {
+        // boda.html solo se abre si se pasó por aquí
+        try { sessionStorage.setItem('tyPase', codigo); } catch (error) {}
+        // Se conserva ?i=...&p=... para que la página siguiente sepa qué invitado es
+        window.location.href = 'boda.html' + window.location.search;
+      }, 800);
+    }
+
+    // Pide el número y lo compara con el de la lista (lo compara Google: aquí no está la lista)
+    function pedirNumero() {
+      const acceso = document.querySelector('.acceso');
+      const numero = acceso.querySelector('input');
+      const boton = acceso.querySelector('button');
+      const aviso = document.querySelector('.aviso');
+      const decir = (texto) => { aviso.textContent = texto; aviso.hidden = !texto; };
+      acceso.hidden = false;
+
+      acceso.addEventListener('submit', async (evento) => {
+        evento.preventDefault();
+        if (numero.value.replace(/\D/g, '').length < 7) {
+          decir('Escribe tu número de celular completo.');
+          return;
+        }
+        boton.disabled = true;
+        decir('Comprobando…');
+        try {
+          const limite = new AbortController();
+          setTimeout(() => limite.abort(), 15000);
+          const respuesta = await fetch(URL_HOJA, {
+            method: 'POST',
+            body: new URLSearchParams({ accion: 'abrir', codigo: codigo, d: marcaCelular(), celular: numero.value }),
+            signal: limite.signal
+          });
+          const datos = await respuesta.json();
+          if (datos.ok) {
+            decir('');
+            pasar();
+            return;
+          }
+          if (datos.error === 'otro') {
+            acceso.hidden = true;
+            aviso.textContent = '';
+            avisar('otro');
+            return;
+          }
+          decir(datos.error === 'celular'
+            ? 'Ese número no coincide con esta invitación.'
+            : 'No se pudo comprobar. Inténtalo de nuevo.');
+        } catch (error) {
+          decir('No se pudo comprobar. Revisa tu internet e inténtalo de nuevo.');
+        }
+        boton.disabled = false;
+      });
+    }
+
+    const revision = revisarEnlace();
+    revision.then((motivo) => {
+      if (motivo === 'celular') pedirNumero();
+      else if (motivo) avisar(motivo);
+    });
+
+    // Sin nada pendiente, pasa sola a los 10 segundos (o cuando Google responda)
+    const pausa = new Promise((listo) => setTimeout(listo, ESPERA - 800));
+    Promise.all([revision, pausa]).then(([motivo]) => { if (!motivo) pasar(); });
 
     // Si regresan con el botón "Atrás", la invitación vuelve a verse
     window.addEventListener('pageshow', () => document.body.classList.remove('salir'));
