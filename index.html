@@ -101,50 +101,6 @@
       color: #f6e27a;
     }
 
-    /* Pide el número la primera vez que se abre el enlace */
-    .acceso {
-      color: #f1e2b8;
-      font-size: clamp(1rem, 4.4vw, 1.15rem);
-      line-height: 1.35;
-      padding: 8px 8px 0;
-    }
-
-    .acceso[hidden] { display: none; }
-
-    .acceso div {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .acceso input,
-    .acceso button {
-      font: inherit;
-      font-size: 1.1rem;
-      border: 1px solid #d4af37;
-      border-radius: 999px;
-      padding: 8px 16px;
-    }
-
-    .acceso input {
-      width: 100%;
-      max-width: 200px;
-      min-width: 0;
-      background: #fffdf9;
-      color: #3f3624;
-      text-align: center;
-    }
-
-    .acceso button {
-      background: #d4af37;
-      color: #25160d;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .acceso button:disabled { opacity: 0.6; }
-
     .separador {
       width: 120px;
       height: 1px;
@@ -343,13 +299,6 @@
     <div class="textos">
       <div class="separador"></div>
       <p class="mensaje dorado">Nos encantaría que formes parte de este momento..</p>
-      <form class="acceso" novalidate hidden>
-        <label for="numero">Para abrir tu invitación, escribe tu número de celular</label>
-        <div>
-          <input id="numero" type="tel" inputmode="numeric" autocomplete="tel" placeholder="Tu celular">
-          <button type="submit">Entrar</button>
-        </div>
-      </form>
       <p class="aviso" role="status" hidden></p>
     </div>
   </main>
@@ -379,8 +328,7 @@
       }
     }
 
-    // ¿Puede pasar? '' = sí; 'codigo' = no es un enlace de la lista; 'otro' = ya se abrió en otro celular;
-    // 'celular' = primera vez: falta escribir el número que está en la lista
+    // ¿Puede pasar? '' = sí; 'codigo' = no es un enlace de la lista; 'otro' = ya se abrió en otro celular
     async function revisarEnlace() {
       if (!codigo) return 'codigo';
       try {
@@ -389,7 +337,7 @@
         const respuesta = await fetch(URL_HOJA + '?codigo=' + encodeURIComponent(codigo) + '&d=' + marcaCelular(),
           { signal: limite.signal });
         const datos = await respuesta.json();
-        if (['codigo', 'otro', 'celular'].includes(datos.error)) return datos.error;
+        if (datos.error === 'codigo' || datos.error === 'otro') return datos.error;
       } catch (error) {
         // Google no respondió: se deja pasar, para no dejar fuera a un invitado
       }
@@ -421,60 +369,10 @@
       }, 800);
     }
 
-    // Pide el número y lo compara con el de la lista (lo compara Google: aquí no está la lista)
-    function pedirNumero() {
-      const acceso = document.querySelector('.acceso');
-      const numero = acceso.querySelector('input');
-      const boton = acceso.querySelector('button');
-      const aviso = document.querySelector('.aviso');
-      const decir = (texto) => { aviso.textContent = texto; aviso.hidden = !texto; };
-      acceso.hidden = false;
-
-      acceso.addEventListener('submit', async (evento) => {
-        evento.preventDefault();
-        if (numero.value.replace(/\D/g, '').length < 7) {
-          decir('Escribe tu número de celular completo.');
-          return;
-        }
-        boton.disabled = true;
-        decir('Comprobando…');
-        try {
-          const limite = new AbortController();
-          setTimeout(() => limite.abort(), 15000);
-          const respuesta = await fetch(URL_HOJA, {
-            method: 'POST',
-            body: new URLSearchParams({ accion: 'abrir', codigo: codigo, d: marcaCelular(), celular: numero.value }),
-            signal: limite.signal
-          });
-          const datos = await respuesta.json();
-          if (datos.ok) {
-            decir('');
-            pasar();
-            return;
-          }
-          if (datos.error === 'otro') {
-            acceso.hidden = true;
-            aviso.textContent = '';
-            avisar('otro');
-            return;
-          }
-          decir(datos.error === 'celular'
-            ? 'Ese número no coincide con esta invitación.'
-            : 'No se pudo comprobar. Inténtalo de nuevo.');
-        } catch (error) {
-          decir('No se pudo comprobar. Revisa tu internet e inténtalo de nuevo.');
-        }
-        boton.disabled = false;
-      });
-    }
-
     const revision = revisarEnlace();
-    revision.then((motivo) => {
-      if (motivo === 'celular') pedirNumero();
-      else if (motivo) avisar(motivo);
-    });
+    revision.then((motivo) => { if (motivo) avisar(motivo); });
 
-    // Sin nada pendiente, pasa sola a los 10 segundos (o cuando Google responda)
+    // Pasa cuando se cumplieron los 10 segundos y Google ya respondió
     const pausa = new Promise((listo) => setTimeout(listo, ESPERA - 800));
     Promise.all([revision, pausa]).then(([motivo]) => { if (!motivo) pasar(); });
 

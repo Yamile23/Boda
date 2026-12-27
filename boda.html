@@ -1613,8 +1613,7 @@
         const respuesta = await fetch(URL_HOJA + '?codigo=' + encodeURIComponent(codigoInvitado) + '&d=' + marcaCelular,
           { signal: limite.signal });
         const datos = await respuesta.json();
-        // 'celular': aún no escribió su número en el sobre (si el navegador no guarda nada, no se le devuelve)
-        if (datos.error === 'codigo' || datos.error === 'otro' || (datos.error === 'celular' && marcaCelular)) {
+        if (datos.error === 'codigo' || datos.error === 'otro') {
           location.replace('index.html' + location.search); // se queda en el sobre
           return;
         }
