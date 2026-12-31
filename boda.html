@@ -179,7 +179,7 @@
       right: 0;
       bottom: 0;
       padding: 48px 8px 10px;
-      font-size: clamp(1.4rem, 7vw, 2.3rem);
+      font-size: clamp(2rem, 9vw, 3.2rem);
       white-space: nowrap;
       line-height: 1.3;
       color: #e3c264;
@@ -333,6 +333,25 @@
       height: auto;
       outline: 1px solid #b8902f;
       outline-offset: 4px;
+    }
+
+    /* Nombres sobre la foto, con el mismo estilo dorado del carrusel */
+    .foto-nombres {
+      position: relative;
+    }
+
+    .foto-nombres p {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 44px 4px 8px;
+      font-size: clamp(1.25rem, 6.6vw, 2rem);
+      line-height: 1.3;
+      white-space: nowrap;
+      color: #e3c264;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
     }
 
     .recuerdo figcaption {
@@ -1008,7 +1027,7 @@
             <image href="carrusel-1-dibujo.webp" width="880" height="1173"/>
           </g>
         </svg>
-        <h1 class="script">Tonci Pinto y Yamile Cuellar</h1>
+        <h1 class="script">Tonci y Yamile</h1>
       </div>
 
       <div class="puntos" role="group" aria-label="Elegir foto">
@@ -1451,7 +1470,10 @@
     <!-- ===== Foto final ===== -->
     <figure class="recuerdo">
       <div class="paspartu">
-        <img src="foto-final.webp" width="900" height="1200" loading="lazy" alt="Tonci y Yamile abrazados sobre un puente entre árboles">
+        <div class="foto-nombres">
+          <img src="foto-final.webp" width="900" height="1200" loading="lazy" alt="Tonci y Yamile abrazados sobre un puente entre árboles">
+          <p class="script">Tonci Pinto y Yamile Cuellar</p>
+        </div>
       </div>
       <figcaption class="historia">Con mucho amor para ustedes......</figcaption>
     </figure>
@@ -1679,6 +1701,11 @@
     let pasesInvitado = parseInt(datosEnlace.get('p'), 10) || 1;
     let nombreInvitado = '';
 
+    // La confirmación vuelve al número que envió la invitación (viene en el enlace, &r=);
+    // si el enlace no lo trae, llega al de los novios
+    const remitente = (datosEnlace.get('r') || '').trim();
+    const numeroRespuesta = /^\d{8,15}$/.test(remitente) ? remitente : WHATSAPP_NOVIOS;
+
     const envio = document.querySelector('.formulario .envio');
     const respuestas = document.querySelector('.respuestas');
     const tituloInvitado = document.querySelector('.formulario .invitado');
@@ -1719,7 +1746,7 @@
       boton.addEventListener('click', () => {
         const asistire = boton.dataset.respuesta === 'si';
 
-        if (!WHATSAPP_NOVIOS) {
+        if (!numeroRespuesta) {
           envio.textContent = 'La confirmación todavía no está activada.';
           return;
         }
@@ -1740,8 +1767,8 @@
           }).catch(() => {});
         }
 
-        // ...y se abre el chat con los novios con la respuesta lista para enviar
-        window.open('https://wa.me/' + WHATSAPP_NOVIOS + '?text=' + encodeURIComponent(mensaje),
+        // ...y se abre el chat de quien envió la invitación, con la respuesta lista para enviar
+        window.open('https://wa.me/' + numeroRespuesta + '?text=' + encodeURIComponent(mensaje),
           '_blank', 'noopener');
 
         envio.textContent = asistire
