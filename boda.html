@@ -3,22 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>
-    // Solo se entra pasando por el sobre (index.html), que revisa el enlace personal
-    (function () {
-      var codigo = (new URLSearchParams(location.search).get('i') || '').trim();
-      if (codigo) {
-        try {
-          sessionStorage.setItem('tyPrueba', '1');
-          if (sessionStorage.getItem('tyPase') === codigo) return;
-        } catch (error) {
-          return; // el navegador no deja guardar nada: no se bloquea al invitado
-        }
-      }
-      document.documentElement.hidden = true;
-      location.replace('index.html' + location.search);
-    })();
-  </script>
   <title>T&amp;Y ¡Nos Casamos!</title>
   <link rel="icon" type="image/png" href="icono.png?v=2">
   <link rel="apple-touch-icon" href="icono.png?v=2">
@@ -1716,6 +1700,7 @@
 
     // Muestra de quién es la invitación y los botones
     async function mostrarInvitacion() {
+      if (!codigoInvitado) return; // sin enlace personal se ve la invitación, pero no hay a quién anotar
       envio.textContent = 'Cargando tu invitación…';
       try {
         const limite = new AbortController();
@@ -1724,7 +1709,7 @@
           { signal: limite.signal });
         const datos = await respuesta.json();
         if (datos.error === 'codigo' || datos.error === 'otro') {
-          location.replace('index.html' + location.search); // se queda en el sobre
+          envio.textContent = ''; // el enlace no está en la lista: se ve la invitación sin botones
           return;
         }
         if (datos.ok) {

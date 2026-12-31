@@ -90,19 +90,6 @@
       padding: 0 8px;
     }
 
-    /* Se muestra solo si el enlace no puede pasar a la invitación */
-    .aviso {
-      color: #f1e2b8;
-      font-size: clamp(1rem, 4.4vw, 1.15rem);
-      line-height: 1.35;
-      padding: 8px 8px 0;
-    }
-
-    .aviso a {
-      display: inline-block;
-      color: #f6e27a;
-    }
-
     .separador {
       width: 120px;
       height: 1px;
@@ -295,7 +282,6 @@
     <div class="textos">
       <div class="separador"></div>
       <p class="mensaje dorado">Nos encantaría que formes parte de este momento..</p>
-      <p class="aviso" role="status" hidden></p>
     </div>
   </main>
 
@@ -303,74 +289,13 @@
     // A los 10 segundos de abrir la invitación pasa a "¡Nos Casamos!"
     const ESPERA = 10000;
 
-    // La misma dirección del script de Google que está en boda.html
-    const URL_HOJA = 'https://script.google.com/macros/s/AKfycbwaBoohvdqiCFHu4Xr5E15lD0dr7VknXNBhxV56464uqBf55JUWcUMlhwyXBPaX2Pd4hQ/exec';
-    const WHATSAPP_NOVIOS = '59175021285';
-
-    const codigo = (new URLSearchParams(location.search).get('i') || '').trim();
-
-    // Marca propia de este celular: se crea la primera vez y queda guardada en él
-    function marcaCelular() {
-      try {
-        let marca = localStorage.getItem('tyCelular');
-        if (!marca) {
-          marca = Array.from(crypto.getRandomValues(new Uint8Array(16)),
-            (b) => b.toString(16).padStart(2, '0')).join('');
-          localStorage.setItem('tyCelular', marca);
-        }
-        return marca;
-      } catch (error) {
-        return '';
-      }
-    }
-
-    // ¿Puede pasar? '' = sí; 'codigo' = no es un enlace de la lista; 'otro' = ya se abrió en otro celular
-    async function revisarEnlace() {
-      if (!codigo) return 'codigo';
-      try {
-        const limite = new AbortController();
-        setTimeout(() => limite.abort(), 15000);
-        const respuesta = await fetch(URL_HOJA + '?codigo=' + encodeURIComponent(codigo) + '&d=' + marcaCelular(),
-          { signal: limite.signal });
-        const datos = await respuesta.json();
-        if (datos.error === 'codigo' || datos.error === 'otro') return datos.error;
-      } catch (error) {
-        // Google no respondió: se deja pasar, para no dejar fuera a un invitado
-      }
-      return '';
-    }
-
-    // El que no puede pasar se queda en el sobre, con una explicación
-    function avisar(motivo) {
-      const aviso = document.querySelector('.aviso');
-      if (motivo === 'otro') {
-        const ayuda = document.createElement('a');
-        ayuda.href = 'https://wa.me/' + WHATSAPP_NOVIOS + '?text='
-          + encodeURIComponent('Hola, no puedo abrir mi invitación. Mi enlace es: ' + location.href);
-        ayuda.textContent = 'Si es tuya, escríbenos.';
-        aviso.append('Esta invitación ya se abrió en otro celular. ', ayuda);
-      } else {
-        aviso.textContent = 'Esta invitación es personal: ábrela desde el enlace que te enviamos por WhatsApp.';
-      }
-      aviso.hidden = false;
-    }
-
-    function pasar() {
+    setTimeout(() => {
       document.body.classList.add('salir');
       setTimeout(() => {
-        // boda.html solo se abre si se pasó por aquí
-        try { sessionStorage.setItem('tyPase', codigo); } catch (error) {}
-        // Se conserva ?i=...&p=... para que la página siguiente sepa qué invitado es
+        // Se conserva ?i=...&p=...&r=... para que la página siguiente sepa qué invitado es
         window.location.href = 'boda.html' + window.location.search;
       }, 800);
-    }
-
-    const revision = revisarEnlace();
-    revision.then((motivo) => { if (motivo) avisar(motivo); });
-
-    // Pasa cuando se cumplieron los 10 segundos y Google ya respondió
-    const pausa = new Promise((listo) => setTimeout(listo, ESPERA - 800));
-    Promise.all([revision, pausa]).then(([motivo]) => { if (!motivo) pasar(); });
+    }, ESPERA - 800);
 
     // Si regresan con el botón "Atrás", la invitación vuelve a verse
     window.addEventListener('pageshow', () => document.body.classList.remove('salir'));
