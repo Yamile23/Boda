@@ -302,6 +302,18 @@
       text-wrap: pretty;
     }
 
+    /* Frase final: más grande y con un latido para que se lea */
+    .asistencia .puntual {
+      padding: 0 8px;
+      font-size: 1.45rem;
+      animation: latido-aviso 2.4s ease-in-out infinite;
+    }
+
+    @keyframes latido-aviso {
+      0%, 18%, 40%, 100% { transform: scale(1); text-shadow: none; }
+      10%, 28% { transform: scale(1.06); text-shadow: 0 0 14px rgba(184, 144, 47, 0.55); }
+    }
+
     .oculto {
       position: absolute;
       width: 1px;
@@ -942,6 +954,7 @@
         <img class="foto-real" data-src="carrusel-4-real.webp" alt="Tonci y Yamile mostrando el anillo sobre el césped" draggable="false">
         <img class="foto-real" data-src="carrusel-5-real.webp" alt="Tonci y Yamile con un beso en la mano entre los árboles" draggable="false">
         <img class="foto-real" data-src="carrusel-6-real.webp" alt="Tonci y Yamile en una banca frente a una puerta" draggable="false">
+        <img class="foto-real" data-src="carrusel-7-real.webp" alt="Tonci y Yamile de la mano frente a un arco de ladrillo" draggable="false">
         <svg class="lienzo" viewBox="0 0 880 1173" role="img" aria-label="La misma foto en versión dibujo">
           <defs>
             <!-- Deshilacha los bordes para que parezcan cerdas de pincel -->
@@ -979,6 +992,7 @@
         <button type="button" aria-label="Foto 4" aria-current="false"></button>
         <button type="button" aria-label="Foto 5" aria-current="false"></button>
         <button type="button" aria-label="Foto 6" aria-current="false"></button>
+        <button type="button" aria-label="Foto 7" aria-current="false"></button>
       </div>
     </div>
 
@@ -1179,6 +1193,16 @@
           <svg viewBox="0 0 64 64" aria-hidden="true">
             <path d="M32 3v11M28 7h8M21 28l11-14 11 14M23 26v34M41 26v34M23 35L8 44v16M41 35l15 9v16M4 60h56M28 60V50a4 4 0 0 1 8 0v10M13 54v-5M51 54v-5"/>
             <circle cx="32" cy="34" r="4"/>
+          </svg>
+        </li>
+
+        <li>
+          <p><time>18:00 HRS.</time><span>Sesión de fotos con los novios e invitados</span></p>
+          <!-- Cámara -->
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M8 19h11l5-8h16l5 8h11a3 3 0 0 1 3 3v28a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V22a3 3 0 0 1 3-3zM10 19v-4h7v4M48 27h5"/>
+            <circle cx="32" cy="36" r="12"/>
+            <circle cx="32" cy="36" r="6"/>
           </svg>
         </li>
 
@@ -1394,7 +1418,7 @@
         <p class="envio" role="status"></p>
       </div>
 
-      <p class="historia">¡El amor no espera y nuestra ceremonia tampoco! Te esperamos puntual.</p>
+      <p class="historia puntual">¡El amor no espera y nuestra ceremonia tampoco! Te esperamos puntual.</p>
     </section>
 
     <svg class="separador" viewBox="0 0 340 24" aria-hidden="true"><use href="#linea-corazon"/></svg>
